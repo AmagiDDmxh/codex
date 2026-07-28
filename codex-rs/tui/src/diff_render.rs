@@ -2221,6 +2221,26 @@ mod tests {
     }
 
     #[test]
+    fn reason_extensions_use_reason_highlighting() {
+        let highlighted_extensions = ["re", "rei"].map(|extension| {
+            let mut changes: HashMap<PathBuf, FileChange> = HashMap::new();
+            changes.insert(
+                PathBuf::from(format!("component.{extension}")),
+                FileChange::Add {
+                    content: "let greeting = (~name: string) => \"Hello \" ++ name;\n".to_string(),
+                },
+            );
+
+            create_diff_summary(&changes, &PathBuf::from("/"), /*wrap_cols*/ 80)
+                .iter()
+                .flat_map(|line| &line.spans)
+                .any(|span| matches!(span.style.fg, Some(ratatui::style::Color::Rgb(..))))
+        });
+
+        assert_eq!(highlighted_extensions, [true; 2]);
+    }
+
+    #[test]
     fn cpp_module_extensions_use_cpp_highlighting() {
         let highlighted_tokens = [
             "cpp",

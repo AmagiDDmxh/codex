@@ -1048,6 +1048,19 @@ fn code_block_known_lang_has_syntax_colors() {
 }
 
 #[test]
+fn reason_code_block_has_syntax_colors_snapshot() {
+    let text = render_markdown_text(
+        "```reason\n\
+         [@react.component]\n\
+         let make = (~name: string) =>\n\
+           <div> {React.string(\"Hello \" ++ name)} </div>;\n\
+         ```\n",
+    );
+
+    assert_debug_snapshot!("reason_code_block_has_syntax_colors", text);
+}
+
+#[test]
 fn code_block_unknown_lang_plain() {
     let text = render_markdown_text("```xyzlang\nhello world\n```\n");
     let content: Vec<String> = text

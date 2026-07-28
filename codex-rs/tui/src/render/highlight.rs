@@ -529,15 +529,28 @@ fn convert_style(syn_style: SyntectStyle) -> Style {
 
 // -- Syntax lookup ------------------------------------------------------------
 
-/// Try to find a syntect `SyntaxReference` for the given language identifier.
+#[derive(Clone, Copy)]
+struct ResolvedSyntax {
+    syntax: &'static SyntaxReference,
+    syntax_set: &'static SyntaxSet,
+}
+
+/// Try to find a syntax and its owning set for the given language identifier.
 ///
 /// two-face's extended syntax set (~250 languages) resolves most names and
 /// extensions directly.  We only patch the few aliases it cannot handle.
-fn find_syntax(lang: &str) -> Option<&'static SyntaxReference> {
-    let ss = syntax_set();
+fn find_syntax(lang: &str) -> Option<ResolvedSyntax> {
+    let normalized = lang.to_ascii_lowercase();
+    if matches!(normalized.as_str(), "reason" | "reasonml" | "re" | "rei") {
+        let syntax_set = super::reason_syntax::syntax_set();
+        let syntax = syntax_set.find_syntax_by_name("Reason")?;
+        return Some(ResolvedSyntax { syntax, syntax_set });
+    }
+
+    let syntax_set = syntax_set();
+    let resolved = |syntax| ResolvedSyntax { syntax, syntax_set };
 
     // Aliases that two-face does not resolve on its own.
-    let normalized = lang.to_ascii_lowercase();
     let patched = match normalized.as_str() {
         "csharp" | "c-sharp" => "c#",
         // CUDA source (.cu) and header (.cuh) files use C++ highlighting as a fallback.
@@ -550,25 +563,25 @@ fn find_syntax(lang: &str) -> Option<&'static SyntaxReference> {
     };
 
     // Try by token (matches file_extensions case-insensitively).
-    if let Some(s) = ss.find_syntax_by_token(patched) {
-        return Some(s);
+    if let Some(syntax) = syntax_set.find_syntax_by_token(patched) {
+        return Some(resolved(syntax));
     }
     // Try by exact syntax name (e.g. "Rust", "Python").
-    if let Some(s) = ss.find_syntax_by_name(patched) {
-        return Some(s);
+    if let Some(syntax) = syntax_set.find_syntax_by_name(patched) {
+        return Some(resolved(syntax));
     }
     // Try case-insensitive name match (e.g. "rust" -> "Rust").
     let lower = patched.to_ascii_lowercase();
-    if let Some(s) = ss
+    if let Some(syntax) = syntax_set
         .syntaxes()
         .iter()
-        .find(|s| s.name.to_ascii_lowercase() == lower)
+        .find(|syntax| syntax.name.to_ascii_lowercase() == lower)
     {
-        return Some(s);
+        return Some(resolved(syntax));
     }
     // Try raw input as file extension.
-    if let Some(s) = ss.find_syntax_by_extension(lang) {
-        return Some(s);
+    if let Some(syntax) = syntax_set.find_syntax_by_extension(lang) {
+        return Some(resolved(syntax));
     }
     None
 }
@@ -624,12 +637,12 @@ fn highlight_to_line_spans_with_theme(
         return None;
     }
 
-    let syntax = find_syntax(lang)?;
+    let ResolvedSyntax { syntax, syntax_set } = find_syntax(lang)?;
     let mut h = HighlightLines::new(syntax, theme);
     let mut lines: Vec<Vec<Span<'static>>> = Vec::new();
 
     for line in LinesWithEndings::from(code) {
-        let ranges = h.highlight_line(line, syntax_set()).ok()?;
+        let ranges = h.highlight_line(line, syntax_set).ok()?;
         let mut spans: Vec<Span<'static>> = Vec::new();
         for (style, text) in ranges {
             // Strip trailing line endings (LF and CR) since we handle line
@@ -1596,5 +1609,13 @@ mod tests {
                 "EmbeddedThemeName::{variant:?} has no kebab-case mapping in parse_theme_name"
             );
         }
+    }
+
+    #[test]
+    fn find_syntax_routes_reason_identifiers_to_reason_grammar() {
+        let actual = ["reason", "reasonml", "re", "rei", "ReasonML", "RE"]
+            .map(|lang| find_syntax(lang).map(|resolved| resolved.syntax.name.as_str()));
+
+        assert_eq!(actual, [Some("Reason"); 6]);
     }
 }

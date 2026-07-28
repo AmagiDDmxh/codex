@@ -1,0 +1,45 @@
+---
+source: tui/src/markdown_render_tests.rs
+expression: text
+---
+Text::from_iter([
+    Line::from_iter([
+        Span::default(),
+        Span::from("[").fg(Color::Rgb(205, 214, 244)),
+        Span::from("@").fg(Color::Rgb(203, 166, 247)),
+        Span::from("react").fg(Color::Rgb(249, 226, 175)),
+        Span::from(".").fg(Color::Rgb(203, 166, 247)),
+        Span::from("component").fg(Color::Rgb(250, 179, 135)),
+        Span::from("]").fg(Color::Rgb(205, 214, 244)),
+    ]),
+    Line::from_iter([
+        Span::default(),
+        Span::from("let").fg(Color::Rgb(203, 166, 247)),
+        Span::from(" ").fg(Color::Rgb(205, 214, 244)),
+        Span::from("make").fg(Color::Rgb(137, 180, 250)),
+        Span::from(" ").fg(Color::Rgb(205, 214, 244)),
+        Span::from("=").fg(Color::Rgb(203, 166, 247)),
+        Span::from(" (~name").fg(Color::Rgb(205, 214, 244)),
+        Span::from(":").fg(Color::Rgb(203, 166, 247)),
+        Span::from(" ").fg(Color::Rgb(205, 214, 244)),
+        Span::from("string").fg(Color::Rgb(166, 227, 161)),
+        Span::from(") ").fg(Color::Rgb(205, 214, 244)),
+        Span::from("=>").fg(Color::Rgb(203, 166, 247)),
+    ]),
+    Line::from_iter([
+        Span::default(),
+        Span::from("<").fg(Color::Rgb(148, 226, 213)),
+        Span::from("div").fg(Color::Rgb(137, 180, 250)),
+        Span::from("> {").fg(Color::Rgb(205, 214, 244)),
+        Span::from("React").fg(Color::Rgb(249, 226, 175)),
+        Span::from(".").fg(Color::Rgb(203, 166, 247)),
+        Span::from("string").fg(Color::Rgb(137, 180, 250)),
+        Span::from("(\"").fg(Color::Rgb(205, 214, 244)),
+        Span::from("Hello").fg(Color::Rgb(249, 226, 175)),
+        Span::from(" \" ++ ").fg(Color::Rgb(205, 214, 244)),
+        Span::from("name").fg(Color::Rgb(137, 180, 250)),
+        Span::from(")} </").fg(Color::Rgb(205, 214, 244)),
+        Span::from("div").fg(Color::Rgb(137, 180, 250)),
+        Span::from(">;").fg(Color::Rgb(205, 214, 244)),
+    ]),
+])
