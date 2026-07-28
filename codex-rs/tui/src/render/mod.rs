@@ -2,6 +2,7 @@ use ratatui::layout::Rect;
 
 pub(crate) mod highlight;
 pub(crate) mod line_utils;
+mod reason_syntax;
 pub(crate) mod renderable;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
